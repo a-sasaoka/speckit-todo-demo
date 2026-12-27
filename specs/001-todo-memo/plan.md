@@ -51,7 +51,7 @@ specs/001-todo-memo/
 │   └── requirements.md  # 仕様品質チェックリスト
 ├── plan.md              # 本ファイル（技術計画・データ設計・最小構成を統合）
 ├── quickstart.md        # ブラウザでの手動動作確認手順（正常系・異常系・リロード）
-└── tasks.md             # /speckit-tasks で作成予定（本コマンドでは未作成）
+└── tasks.md             # 実装タスク一覧（作成済み）
 ```
 
 > 省略した成果物と理由:
@@ -99,10 +99,11 @@ specs/001-todo-memo/
 | `items[].completed` | `boolean` | 完了状態（`true`: 完了、`false`: 未完了）。 |
 | `items[].createdAt` | `string` | 作成日時（ISO 8601 文字列、`new Date().toISOString()`）。 |
 
-- **ID 生成方法**: `crypto.randomUUID` が利用可能な環境ではそれを使用し、非対応環境（古いブラウザや一部 `file://` 環境）では `` `${Date.now()}-${Math.random().toString(36).slice(2, 8)}` `` にフォールバックする。
+- **ID 生成方法**: `typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"` が真の環境では `crypto.randomUUID()` を使用し、非対応環境（古いブラウザや一部 `file://` 環境）では `` `${Date.now()}-${Math.random().toString(36).slice(2, 8)}` `` にフォールバックする。
 - **読み込み時の検証（破損データ判定）**:
   - `getItem` の結果が `null` なら未保存の初期状態（`items = []`、注意メッセージなし）。
   - `JSON.parse` 例外、ルートが非オブジェクト、`version !== 1`、`items` が配列でない、いずれかの要素が型・必須制約違反、または `id` 重複がある場合は破損データと判定する。
+  - 各要素の最小判定基準: `isValidTodoItem(item)` で `id` と `createdAt` が `trim()` 後1文字以上の文字列、`text` が `trim()` 後1〜200文字の文字列、`completed` が真偽値であることを確認し、`id` の重複チェックは `loadTodos()` 側で `Set` を使って行う。
   - 破損データと判定した場合、`todos = []` で操作を継続しつつ注意メッセージを表示する。読み込み時点では `localStorage` を上書きせず、次にユーザーが追加・切替・削除を行った時点で新しいデータを保存する（`FR-013`）。
 
 ### 2. 異常系ハンドリングとメッセージ分離
@@ -111,8 +112,8 @@ specs/001-todo-memo/
 
 | 種別 | 状態変数 | 表示要素 | 表示タイミング | 消去タイミング |
 | --- | --- | --- | --- | --- |
-| 保存・読み込み注意メッセージ | `storageNotice` | `#storage-notice`（フォーム上部、`role="status"`、`aria-live="polite"`） | 破損データ読み込み時、`localStorage` 利用不可時、書き込み失敗時 | 次の変更操作で `localStorage.setItem` が成功したときのみ |
-| 入力案内・バリデーション | `validationMessage` | `#validation-message`（フォーム直下、`role="alert"`、`aria-live="polite"`） | 空／空白のみ入力で追加したとき、200文字超の入力が渡されたとき | 入力欄への入力再開時（`input`）、または有効なTODOの追加成功時 |
+| 保存・読み込み注意メッセージ | `storageNotice` | `#storage-notice`（フォーム上部、`role="status"` のみ） | 破損データ読み込み時、`localStorage` 利用不可時、書き込み失敗時 | 次の変更操作で `localStorage.setItem` が成功したときのみ |
+| 入力案内・バリデーション | `validationMessage` | `#validation-message`（フォーム直下、`role="alert"` のみ） | 空／空白のみ入力で追加したとき、200文字超の入力が渡されたとき | 入力欄への入力再開時（`input`）、または有効なTODOの追加成功時 |
 
 - `try/catch` による最小限の安全処理:
   - `loadTodos()`: `localStorage.getItem` と `JSON.parse` を `try/catch` で包む。読み取り自体がブロックされた環境（`SecurityError` 等）では、`todos = []` とし「保存機能を利用できないため、ページを閉じると変更が消えます。」を表示する。
@@ -127,7 +128,7 @@ specs/001-todo-memo/
 - 200文字の長文でも横はみ出しや操作ボタン消失を防ぐため、CSS で以下を適用する:
   - テキスト領域: `min-width: 0;`、`overflow-wrap: anywhere;`
   - 完了チェックボックス・状態ラベル・削除ボタン: `flex-shrink: 0;`
-- 完了状態は「チェック済み」＋「取り消し線・文字色低下」＋「`完了` の状態表示（色だけに依存しない表示）」でひと目で判別できるようにする（`FR-005`）。
+- 状態表示は「チェック状態・取り消し線・文字色低下」に加えて、文字でも `完了` / `未完了` の両方がひと目で判別できるようにする（`FR-005`）。
 
 ### 4. 日本語 IME 変換確定 Enter の判定（`FR-011`）
 
@@ -153,9 +154,9 @@ specs/001-todo-memo/
 
 **主な HTML 要素（すべて日本語 UI）**:
 - タイトル: `<h1>TODOメモ</h1>`
-- 注意メッセージ: `<p id="storage-notice" role="status" aria-live="polite" hidden></p>`
-- 入力フォーム: `<form id="todo-form" novalidate>`（ラベル `やること`、テキスト入力 `#todo-input`、`追加` ボタン `#add-button`）
-- 入力案内: `<p id="validation-message" role="alert" aria-live="polite" hidden></p>`
+- 注意メッセージ: `<p id="storage-notice" role="status" hidden></p>`
+- 入力フォーム: `<form id="todo-form" novalidate>`（`<label for="todo-input">やること</label>`、テキスト入力 `#todo-input`、`追加` ボタン `#add-button`）
+- 入力案内: `<p id="validation-message" role="alert" hidden></p>`
 - 空状態案内: `<p id="empty-state">まだTODOはありません。上の入力欄から追加してください。</p>`
 - 一覧: `<ul id="todo-list"></ul>`（各 `<li>` に完了切替チェックボックス、状態表示、内容 `<span>`、削除ボタン）
 
@@ -166,8 +167,8 @@ specs/001-todo-memo/
 | `STORAGE_KEY` / `STORAGE_VERSION` / `MAX_LENGTH` | 保存キー名（`speckit-todo-demo.todos`）、スキーマ番号（`1`）、文字数上限（`200`） |
 | `todos` / `isComposing` / `storageNotice` / `validationMessage` | アプリ状態の4変数（クラスやストアは作らない） |
 | `createId()` | `crypto.randomUUID` 優先＋簡易フォールバックの ID 生成 |
-| `isValidTodoItem(item)` | 読み込み JSON 内の1項目の型・制約チェック |
-| `loadTodos()` | `localStorage` からの安全な読み込み・破損判定（未保存なら空・注意なし） |
+| `isValidTodoItem(item)` | 読み込み JSON 内の1項目の型・制約チェック（`id`・`createdAt`・`text`・`completed`） |
+| `loadTodos()` | `localStorage` からの安全な読み込み・破損判定（`Set` による `id` 重複チェックを含む。未保存なら空・注意なし） |
 | `saveTodos()` | `localStorage` への安全な保存（成功時は `storageNotice` クリア、失敗時は注意設定） |
 | `renderMessages()` | `#storage-notice` と `#validation-message` を独立して描画 |
 | `renderTodos()` | 空状態表示の切替と `#todo-list` の安全な DOM 構築 |
