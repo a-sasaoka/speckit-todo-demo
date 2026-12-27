@@ -29,7 +29,7 @@ description: "フィルタ表示と件数表示（002-filter-and-counts）の最
 
 **目的**: 既存 `index.html` に、フィルタ切り替えバーのHTML骨格・最小CSS・一時状態変数を追加する。
 
-- [ ] T001 既存 `index.html` の `#validation-message` 直後・`#empty-state` 直前にフィルタバー（`<div id="filter-bar" class="filter-bar" role="group" aria-label="表示フィルタ">` と `type="button"`・`data-filter="all|active|completed"`・`aria-pressed` を持つ3ボタン `すべて（0）` / `未完了（0）` / `完了（0）`）を追加し、最小限のインライン CSS（`.filter-bar`・`.filter-button`・`.filter-button.is-active`、折り返し `flex-wrap: wrap`、`focus-visible`）およびインライン `<script>` の定数 `FILTER_LABELS`、状態変数 `currentFilter = "all"`（永続化しない）、DOM 参照 `filterButtonEls` を日本語コメント付きで追加する (`index.html`)
+- [X] T001 既存 `index.html` の `#validation-message` 直後・`#empty-state` 直前にフィルタバー（`<div id="filter-bar" class="filter-bar" role="group" aria-label="表示フィルタ">` と `type="button"`・`data-filter="all|active|completed"`・`aria-pressed` を持つ3ボタン `すべて（0）` / `未完了（0）` / `完了（0）`）を追加し、最小限のインライン CSS（`.filter-bar`・`.filter-button`・`.filter-button.is-active`、折り返し `flex-wrap: wrap`、`focus-visible`）およびインライン `<script>` の定数 `FILTER_LABELS`、状態変数 `currentFilter = "all"`（永続化しない）、DOM 参照 `filterButtonEls` を日本語コメント付きで追加する (`index.html`)
 
 **Checkpoint**: ブラウザで `index.html` を開き、既存画面の下に3つのフィルタボタンが表示されコンソールエラーがないこと。
 
@@ -43,7 +43,7 @@ description: "フィルタ表示と件数表示（002-filter-and-counts）の最
 
 ### Implementation for User Story 1
 
-- [ ] T002 [US1] `index.html` に `getFilteredTodos()`、`getEmptyMessage()`（登録済み0件: `まだTODOはありません。上の入力欄から追加してください。`、登録あり・未完了0件: `未完了のTODOはありません。`、登録あり・完了0件: `完了済みのTODOはありません。`）、`renderFilters()`（まずは選択状態の `.is-active` と `aria-pressed` のみ更新）、`handleFilterChange(filter)`（`Object.prototype.hasOwnProperty.call(FILTER_LABELS, filter)` で検証し `currentFilter` 更新と `render()` のみ実行、`saveTodos()` やメッセージ消去は行わない）を追加する。さらに `render()` に `renderFilters();` を1行追加し、`renderTodos()` を `getFilteredTodos()` 基準の表示切替と `!hasVisibleTodos` 時の `emptyStateEl.textContent = getEmptyMessage()` へ最小変更し、`filterButtonEls` へ `click` リスナーを登録する (`index.html`)
+- [X] T002 [US1] `index.html` に `getFilteredTodos()`、`getEmptyMessage()`（登録済み0件: `まだTODOはありません。上の入力欄から追加してください。`、登録あり・未完了0件: `未完了のTODOはありません。`、登録あり・完了0件: `完了済みのTODOはありません。`）、`renderFilters()`（まずは選択状態の `.is-active` と `aria-pressed` のみ更新）、`handleFilterChange(filter)`（`Object.prototype.hasOwnProperty.call(FILTER_LABELS, filter)` で検証し `currentFilter` 更新と `render()` のみ実行、`saveTodos()` やメッセージ消去は行わない）を追加する。さらに `render()` に `renderFilters();` を1行追加し、`renderTodos()` を `getFilteredTodos()` 基準の表示切替と `!hasVisibleTodos` 時の `emptyStateEl.textContent = getEmptyMessage()` へ最小変更し、`filterButtonEls` へ `click` リスナーを登録する (`index.html`)
 
 **Checkpoint**: User Story 1 単体（フィルタ切り替えと空状態3パターン）が動作し、既存 `001-todo-memo` の操作を壊さずに確認できる。
 
@@ -57,7 +57,7 @@ description: "フィルタ表示と件数表示（002-filter-and-counts）の最
 
 ### Implementation for User Story 2
 
-- [ ] T003 [US2] `index.html` に `getCounts()`（全 `todos` から `{ all, active, completed }` を算出）を追加し、`renderFilters()` 内で各ボタンの `textContent` を全角カッコ（スペースなし）の `${FILTER_LABELS[filter]}（${counts[filter]}）` に更新するよう拡張する（既存ハンドラは書き換えず、`render()` 経由で初期表示および追加・切替・削除時に自動反映する） (`index.html`)
+- [X] T003 [US2] `index.html` に `getCounts()`（全 `todos` から `{ all, active, completed }` を算出）を追加し、`renderFilters()` 内で各ボタンの `textContent` を全角カッコ（スペースなし）の `${FILTER_LABELS[filter]}（${counts[filter]}）` に更新するよう拡張する（既存ハンドラは書き換えず、`render()` 経由で初期表示および追加・切替・削除時に自動反映する） (`index.html`)
 
 **Checkpoint**: フィルタ切り替え（US1）・併記件数（US2）に加え、既存ハンドラが `render()` を呼ぶことでフィルタ適用中の操作（US3）も自動的に整合して動作する。
 
@@ -67,7 +67,7 @@ description: "フィルタ表示と件数表示（002-filter-and-counts）の最
 
 **目的**: 新機能（US1・US2・US3）と既存 `001-todo-memo` の回帰がないことを実ブラウザで確認する。
 
-- [ ] T004 [quickstart.md](./quickstart.md) に沿って `index.html` をブラウザで直接開き（`file://`）、新機能（`1-1`〜`1-6`: 初期 `すべて（0）` と `aria-pressed`、フィルタ切替と並び順維持、空状態メッセージ3パターン、「完了」フィルタ中の新規追加とフィルタ維持［US3］、フィルタ中の完了切替・削除による即除外と同名混在［US3］、10件以上・20回以上操作での件数一致、リロード時のフィルタ初期化と `localStorage` スキーマ不変）および既存 `001-todo-memo` の回帰（`2-1`・`2-2`: 追加/空白除去/空案内/IME 3条件ガード/200文字制限/記号安全表示/「すべて」での位置維持と `完了`・`未完了` 文字表示/確認なし削除/破損データ未上書きと回復/`setItem` 失敗時の継続と `#storage-notice`・`#validation-message` 非干渉/フィルタ・件数継続）、コンソールエラーなしを確認し、問題があれば `index.html` を最小限修正して再確認する (`index.html`, `specs/002-filter-and-counts/quickstart.md`)
+- [X] T004 [quickstart.md](./quickstart.md) に沿って `index.html` をブラウザで直接開き（`file://`）、新機能（`1-1`〜`1-6`: 初期 `すべて（0）` と `aria-pressed`、フィルタ切替と並び順維持、空状態メッセージ3パターン、「完了」フィルタ中の新規追加とフィルタ維持［US3］、フィルタ中の完了切替・削除による即除外と同名混在［US3］、10件以上・20回以上操作での件数一致、リロード時のフィルタ初期化と `localStorage` スキーマ不変）および既存 `001-todo-memo` の回帰（`2-1`・`2-2`: 追加/空白除去/空案内/IME 3条件ガード/200文字制限/記号安全表示/「すべて」での位置維持と `完了`・`未完了` 文字表示/確認なし削除/破損データ未上書きと回復/`setItem` 失敗時の継続と `#storage-notice`・`#validation-message` 非干渉/フィルタ・件数継続）、コンソールエラーなしを確認し、問題があれば `index.html` を最小限修正して再確認する (`index.html`, `specs/002-filter-and-counts/quickstart.md`)
 
 ---
 

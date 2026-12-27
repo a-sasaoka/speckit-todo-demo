@@ -113,6 +113,45 @@
       overflow-wrap: anywhere;
     }
 
+    /* フィルタ切り替えバー（件数併記ボタン） */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 16px 0 0;
+    }
+
+    .filter-button {
+      padding: 6px 12px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #334e68;
+      background-color: #ffffff;
+      border: 1px solid #bcccdc;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-button:hover {
+      background-color: #f0f4f8;
+    }
+
+    .filter-button:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    .filter-button.is-active {
+      color: #ffffff;
+      background-color: #2563eb;
+      border-color: #2563eb;
+    }
+
+    .filter-button.is-active:hover {
+      background-color: #1d4ed8;
+      border-color: #1d4ed8;
+    }
+
     /* 空状態の案内 */
     .empty-state {
       margin: 24px 0 4px;
@@ -273,6 +312,13 @@
     <!-- 入力バリデーション・案内メッセージ専用領域（注意メッセージと分離） -->
     <p id="validation-message" class="validation-message" role="alert" hidden></p>
 
+    <!-- 表示フィルタ切り替え・件数併記ボタン -->
+    <div id="filter-bar" class="filter-bar" role="group" aria-label="表示フィルタ">
+      <button type="button" class="filter-button is-active" data-filter="all" aria-pressed="true">すべて（0）</button>
+      <button type="button" class="filter-button" data-filter="active" aria-pressed="false">未完了（0）</button>
+      <button type="button" class="filter-button" data-filter="completed" aria-pressed="false">完了（0）</button>
+    </div>
+
     <!-- TODOが0件のときの案内表示 -->
     <p id="empty-state" class="empty-state">まだTODOはありません。上の入力欄から追加してください。</p>
 
@@ -285,18 +331,25 @@
     const STORAGE_KEY = "speckit-todo-demo.todos";
     const STORAGE_VERSION = 1;
     const MAX_LENGTH = 200;
+    const FILTER_LABELS = {
+      all: "すべて",
+      active: "未完了",
+      completed: "完了",
+    };
 
-    // アプリ状態（クラスや複雑なストアは使わず4変数で管理）
+    // アプリ状態（フィルタ選択状態は永続化せずメモリ上でのみ管理）
     let todos = [];
     let isComposing = false;
     let storageNotice = "";
     let validationMessage = "";
+    let currentFilter = "all";
 
     // 主要DOM要素の参照
     const storageNoticeEl = document.getElementById("storage-notice");
     const todoFormEl = document.getElementById("todo-form");
     const todoInputEl = document.getElementById("todo-input");
     const validationMessageEl = document.getElementById("validation-message");
+    const filterButtonEls = document.querySelectorAll("[data-filter]");
     const emptyStateEl = document.getElementById("empty-state");
     const todoListEl = document.getElementById("todo-list");
 
@@ -409,14 +462,73 @@
       validationMessageEl.hidden = validationMessage === "";
     }
 
+    // 全TODOから各フィルタに併記する件数を算出する（常に all = active + completed）
+    function getCounts() {
+      let completed = 0;
+      for (const todo of todos) {
+        if (todo.completed) {
+          completed += 1;
+        }
+      }
+      return {
+        all: todos.length,
+        active: todos.length - completed,
+        completed,
+      };
+    }
+
+    // 選択中のフィルタに応じて表示対象のTODO配列を返す（並び順は維持）
+    function getFilteredTodos() {
+      if (currentFilter === "active") {
+        return todos.filter((todo) => !todo.completed);
+      }
+      if (currentFilter === "completed") {
+        return todos.filter((todo) => todo.completed);
+      }
+      return todos;
+    }
+
+    // 空状態の案内文を3パターンで出し分ける
+    function getEmptyMessage() {
+      if (todos.length === 0) {
+        return "まだTODOはありません。上の入力欄から追加してください。";
+      }
+      if (currentFilter === "active") {
+        return "未完了のTODOはありません。";
+      }
+      if (currentFilter === "completed") {
+        return "完了済みのTODOはありません。";
+      }
+      return "まだTODOはありません。上の入力欄から追加してください。";
+    }
+
+    // フィルタボタンの選択状態と全TODO基準の併記件数を更新する
+    function renderFilters() {
+      const counts = getCounts();
+      for (const buttonEl of filterButtonEls) {
+        const filter = buttonEl.dataset.filter;
+        if (!Object.prototype.hasOwnProperty.call(FILTER_LABELS, filter)) {
+          continue;
+        }
+        const isActive = filter === currentFilter;
+        buttonEl.textContent = `${FILTER_LABELS[filter]}（${counts[filter]}）`;
+        buttonEl.classList.toggle("is-active", isActive);
+        buttonEl.setAttribute("aria-pressed", String(isActive));
+      }
+    }
+
     // 空状態表示とTODO一覧を安全なDOM操作（textContent等）で描画する
     function renderTodos() {
-      const hasTodos = todos.length > 0;
-      emptyStateEl.hidden = hasTodos;
-      todoListEl.hidden = !hasTodos;
+      const visibleTodos = getFilteredTodos();
+      const hasVisibleTodos = visibleTodos.length > 0;
+      emptyStateEl.hidden = hasVisibleTodos;
+      todoListEl.hidden = !hasVisibleTodos;
+      if (!hasVisibleTodos) {
+        emptyStateEl.textContent = getEmptyMessage();
+      }
 
       const fragment = document.createDocumentFragment();
-      for (const todo of todos) {
+      for (const todo of visibleTodos) {
         const itemEl = document.createElement("li");
         itemEl.className = todo.completed ? "todo-item is-completed" : "todo-item";
 
@@ -472,7 +584,17 @@
     // 画面全体を描画する
     function render() {
       renderMessages();
+      renderFilters();
       renderTodos();
+    }
+
+    // 表示フィルタを切り替える（保存やメッセージ消去は行わない）
+    function handleFilterChange(filter) {
+      if (!Object.prototype.hasOwnProperty.call(FILTER_LABELS, filter)) {
+        return;
+      }
+      currentFilter = filter;
+      render();
     }
 
     // TODOを一覧の先頭へ追加する
@@ -557,6 +679,13 @@
       }
       handleAddTodo();
     });
+
+    // フィルタ切り替えボタンのクリックイベント登録
+    for (const buttonEl of filterButtonEls) {
+      buttonEl.addEventListener("click", () => {
+        handleFilterChange(buttonEl.dataset.filter);
+      });
+    }
 
     // 初期読み込みと初回描画
     loadTodos();
