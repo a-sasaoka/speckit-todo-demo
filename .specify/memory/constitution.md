@@ -1,50 +1,82 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report（レビュー用・コミット前に削除推奨）
+- Version change: 未策定（初期テンプレート） → 1.0.0（初回制定）
+- Modified principles:
+  - [PRINCIPLE_1_NAME] → I. 日本語ファースト
+  - [PRINCIPLE_2_NAME] → II. 標準技術のみ・外部依存ゼロ
+  - [PRINCIPLE_3_NAME] → III. LocalStorage完結・外部通信なし
+  - [PRINCIPLE_4_NAME] → IV. シンプルさ優先・過剰設計の禁止
+  - [PRINCIPLE_5_NAME] → V. 初心者でも再現しやすい変更・確認手順
+- Added sections:
+  - 技術制約と構成方針
+  - 開発・確認ワークフロー
+  - ガバナンス
+- Removed sections: なし
+- Follow-up TODOs: なし
+-->
 
-## Core Principles
+# speckit-todo-demo プロジェクト憲法
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+本プロジェクトは、Spec Kit のワークフローを学ぶための練習用ミニアプリ（ブラウザで開ける単一HTML/JSのTODOメモ）である。すべての設計・実装・レビューは、以下の原則とルールに従う。
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+## 基本原則
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### I. 日本語ファースト
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+- Spec Kit が生成・管理するすべてのドキュメント（`spec.md`、`plan.md`、`tasks.md`、チェックリスト等）、アプリの画面UI（ラベル、ボタン、プレースホルダー、空状態、エラーメッセージ）、およびソースコード内のコメントは日本語で記述しなければならない（MUST）。
+- 技術用語、ファイル名、API名、コード識別子（変数名・関数名・CSSクラス名・HTML属性等）は英語のままとする。
+- 理由: 学習および実務レビュー時の可読性を統一し、仕様と実装の対応関係を確認しやすくするため。
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### II. 標準技術のみ・外部依存ゼロ
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+- アプリケーションは標準の HTML / CSS / JavaScript のみで構成しなければならない（MUST）。
+- 外部ライブラリ、フレームワーク、CDN 経由の読み込み（Webフォント・アイコン・スクリプト等を含む）、ビルドツール、パッケージマネージャー（`npm` 等）を導入してはならない（MUST NOT）。
+- 対象機能は、ビルド工程やサーバー起動を必要とせず、単一の HTML ファイル（必要に応じて同階層の最小限の標準ファイル）をブラウザで直接開くだけで動作しなければならない（MUST）。
+- 理由: 環境構築の手間をなくし、どの環境でも長期的にそのまま開いて学べる構成を維持するため。
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### III. LocalStorage完結・外部通信なし
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+- TODO データおよびアプリ状態は、ブラウザの `localStorage` のみで保存・読み込みしなければならない（MUST）。
+- バックエンドAPI、データベース、`fetch` / `XMLHttpRequest` / `WebSocket` 等による外部通信、外部サービス連携、認証機能を追加してはならない（MUST NOT）。
+- `localStorage` のキー名と保存データ形式（JSON構造）は仕様・計画に明記し、破損データや未保存状態でもアプリが停止しないように扱わなければならない（MUST）。
+- 理由: オフラインでも安全に完結し、プライバシー懸念や通信エラーを気にせず学習に集中できるようにするため。
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### IV. シンプルさ優先・過剰設計の禁止
 
-## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
+- 学習用の小規模アプリとして、要件を満たす最小限の実装を常に選択しなければならない（MUST）。
+- 過度な抽象化（不要なクラス階層、汎用フレームワーク化、将来の拡張を前提としたプラグイン構造等）、複雑な状態管理パターン、不要な設定ファイル（リンター設定、バンドラー設定、CI定義、コンテナ定義等）を追加してはならない（MUST NOT）。
+- 既存ファイルの構成を増やす場合や新しい概念を導入する場合は、明確な理由を `plan.md` に記録しなければならない（MUST）。
+- 理由: コード全体を一目で追える大きさに保ち、Spec Kit の手順そのものの理解を妨げないため。
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+### V. 初心者でも再現しやすい変更・確認手順
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+- すべての変更は、タスク単位で小さく保ち、何を変更してどう確認すればよいかを明確にしなければならない（MUST）。
+- 動作確認の手順は、専門的なコマンドや自動テスト環境の構築を前提とせず、「HTMLファイルをブラウザで開く → 操作する → 期待結果と再読み込み後の永続化を確認する」といったブラウザ上で再現できる手順として記述しなければならない（MUST）。
+- 変更前後の挙動やエラー確認でブラウザ開発者ツールを使う場合は、開く場所や確認対象を具体的に記載することが望ましい（SHOULD）。
+- 理由: 初心者でも迷わず手順を再現し、仕様通りに動いているか自分で検証できるようにするため。
+
+## 技術制約と構成方針
+
+- **成果物構成**: ブラウザで直接開ける単一の HTML ファイル（CSS と JavaScript をインライン配置）を基本構成とする。
+- **対応実行環境**: 最新の主要デスクトップブラウザ（Chrome、Safari、Edge、Firefox 等）で、`file://` プロトコルで開いた状態でも動作すること。
+- **永続化**: `localStorage` が空の状態、既存データがある状態、不正な JSON が保存されている状態、保存容量エラー等の基本ケースで画面が崩れず操作を継続できること。
+- **非対象範囲**: ユーザー管理、サーバー同期、外部通信、自動デプロイ基盤、外部ライブラリに依存した自動テスト基盤。
+
+## 開発・確認ワークフロー
+
+1. **仕様・計画の確認**: `spec.md`、`plan.md`、`tasks.md` の作成・更新時は、すべて日本語で記述されていること、および基本原則 I〜V に違反していないことを確認する。
+2. **原則チェック（実装前）**: 新しい依存関係・外部通信・設定ファイル・過剰な分割が計画に含まれていないことを `plan.md` 上で確認する。
+3. **実装**: `tasks.md` に従い、必要最小限の変更だけを行う。無関係な整形や大規模リファクタリングを混ぜない。
+4. **手動動作確認**: 変更後、対象 HTML ファイルをブラウザで直接開き、受入基準に沿った操作・画面表示・ページ再読み込み後のデータ保持・コンソールエラー有無を確認する。
+
+## ガバナンス
+
+- **優先順位**: 本憲法は本プロジェクトの他の開発慣行や一時的な実装方針に優先する。
+- **準拠確認**: 仕様作成・計画策定・実装レビュー・完了確認の各段階で、本憲法の全原則への適合を確認する。違反が必要な例外は、理由と影響範囲を `plan.md` に明記し、ユーザー承認を得るまで適用してはならない（MUST NOT）。
+- **改定手順**: 憲法を変更する場合は、変更内容・理由・影響範囲を記録し、`/speckit-constitution` を通じて本ファイルを更新する。
+- **バージョニング方針**: セマンティックバージョニング（`MAJOR.MINOR.PATCH`）に従う。
+  - `MAJOR`: 原則の削除や、既存方針と互換性のない変更
+  - `MINOR`: 新しい原則・セクションの追加、または運用ルールの実質的な拡張
+  - `PATCH`: 表現の明確化、誤字修正、意味を変えない軽微な整文
+
+**Version**: 1.0.0 | **Ratified**: 2026-12-27 | **Last Amended**: 2026-12-27
