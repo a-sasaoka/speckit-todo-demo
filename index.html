@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TODOメモ</title>
+  <style>
+    /* 全体の基本設定 */
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background-color: #f4f6f8;
+      color: #1f2933;
+      line-height: 1.5;
+    }
+
+    /* メインカード */
+    .app {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 24px;
+      background-color: #ffffff;
+      border: 1px solid #d9e2ec;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #102a43;
+    }
+
+    /* 保存・読み込みに関する注意メッセージ */
+    .storage-notice {
+      margin: 0 0 16px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: #7c2d12;
+      background-color: #ffedd5;
+      border: 1px solid #fdba74;
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+    }
+
+    /* 入力フォーム */
+    .todo-form {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #334e68;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .todo-input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 12px;
+      font-size: 1rem;
+      color: #1f2933;
+      background-color: #ffffff;
+      border: 1px solid #bcccdc;
+      border-radius: 8px;
+    }
+
+    .todo-input:focus {
+      outline: 2px solid #2563eb;
+      outline-offset: 1px;
+      border-color: #2563eb;
+    }
+
+    .add-button {
+      flex-shrink: 0;
+      padding: 10px 18px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: #2563eb;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .add-button:hover {
+      background-color: #1d4ed8;
+    }
+
+    .add-button:focus-visible {
+      outline: 2px solid #1d4ed8;
+      outline-offset: 2px;
+    }
+
+    /* 入力エラー・案内メッセージ（注意メッセージとは独立表示） */
+    .validation-message {
+      margin: 8px 0 0;
+      font-size: 0.875rem;
+      color: #b91c1c;
+      overflow-wrap: anywhere;
+    }
+
+    /* 空状態の案内 */
+    .empty-state {
+      margin: 24px 0 4px;
+      padding: 20px 16px;
+      font-size: 0.95rem;
+      color: #52606d;
+      text-align: center;
+      background-color: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+    }
+
+    /* TODO一覧 */
+    .todo-list {
+      list-style: none;
+      margin: 20px 0 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px;
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }
+
+    .todo-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .todo-checkbox {
+      flex-shrink: 0;
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      cursor: pointer;
+    }
+
+    .todo-content {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* 完了 / 未完了を文字でも判別できるバッジ */
+    .todo-status {
+      align-self: flex-start;
+      flex-shrink: 0;
+      padding: 1px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      line-height: 1.4;
+      color: #1e40af;
+      background-color: #dbeafe;
+      border-radius: 999px;
+    }
+
+    /* 長文（最大200文字）が横にはみ出さないように折り返す */
+    .todo-text {
+      min-width: 0;
+      font-size: 0.98rem;
+      color: #1f2933;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* 完了状態の見た目 */
+    .todo-item.is-completed {
+      background-color: #f1f5f9;
+    }
+
+    .todo-item.is-completed .todo-status {
+      color: #166534;
+      background-color: #dcfce7;
+    }
+
+    .todo-item.is-completed .todo-text {
+      color: #64748b;
+      text-decoration: line-through;
+    }
+
+    .delete-button {
+      flex-shrink: 0;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #b91c1c;
+      background-color: #ffffff;
+      border: 1px solid #fecaca;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .delete-button:hover {
+      background-color: #fef2f2;
+    }
+
+    .delete-button:focus-visible {
+      outline: 2px solid #b91c1c;
+      outline-offset: 2px;
+    }
+
+    /* 狭い画面幅でも入力欄とボタンが崩れないように調整 */
+    @media (max-width: 480px) {
+      body {
+        padding: 16px 12px;
+      }
+
+      .app {
+        padding: 16px;
+      }
+
+      .input-row {
+        flex-direction: column;
+      }
+
+      .add-button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>TODOメモ</h1>
+
+    <!-- 保存・読み込みに関する注意メッセージ専用領域 -->
+    <p id="storage-notice" class="storage-notice" role="status" hidden></p>
+
+    <form id="todo-form" class="todo-form" novalidate>
+      <label for="todo-input" class="form-label">やること</label>
+      <div class="input-row">
+        <input
+          id="todo-input"
+          class="todo-input"
+          type="text"
+          maxlength="200"
+          placeholder="やることを入力（最大200文字）"
+          autocomplete="off"
+        >
+        <button id="add-button" class="add-button" type="submit">追加</button>
+      </div>
+    </form>
+
+    <!-- 入力バリデーション・案内メッセージ専用領域（注意メッセージと分離） -->
+    <p id="validation-message" class="validation-message" role="alert" hidden></p>
+
+    <!-- TODOが0件のときの案内表示 -->
+    <p id="empty-state" class="empty-state">まだTODOはありません。上の入力欄から追加してください。</p>
+
+    <!-- TODO一覧（中身はJavaScriptの安全なDOM操作で描画） -->
+    <ul id="todo-list" class="todo-list" hidden></ul>
+  </main>
+
+  <script>
+    // 定数定義
+    const STORAGE_KEY = "speckit-todo-demo.todos";
+    const STORAGE_VERSION = 1;
+    const MAX_LENGTH = 200;
+
+    // アプリ状態（クラスや複雑なストアは使わず4変数で管理）
+    let todos = [];
+    let isComposing = false;
+    let storageNotice = "";
+    let validationMessage = "";
+
+    // 主要DOM要素の参照
+    const storageNoticeEl = document.getElementById("storage-notice");
+    const todoFormEl = document.getElementById("todo-form");
+    const todoInputEl = document.getElementById("todo-input");
+    const validationMessageEl = document.getElementById("validation-message");
+    const emptyStateEl = document.getElementById("empty-state");
+    const todoListEl = document.getElementById("todo-list");
+
+    // 一意な識別子を生成する（crypto.randomUUID 非対応環境にも配慮）
+    function createId() {
+      if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+        return crypto.randomUUID();
+      }
+      return `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    // 読み込んだ1件のTODOデータが形式・制約を満たすか判定する
+    function isValidTodoItem(item) {
+      if (item === null || typeof item !== "object" || Array.isArray(item)) {
+        return false;
+      }
+      if (typeof item.id !== "string" || item.id.trim().length === 0) {
+        return false;
+      }
+      if (typeof item.createdAt !== "string" || item.createdAt.trim().length === 0) {
+        return false;
+      }
+      if (typeof item.text !== "string") {
+        return false;
+      }
+      const trimmedLength = item.text.trim().length;
+      if (trimmedLength === 0 || trimmedLength > MAX_LENGTH) {
+        return false;
+      }
+      if (typeof item.completed !== "boolean") {
+        return false;
+      }
+      return true;
+    }
+
+    // localStorageからTODOを安全に読み込む（破損データは読み込み時点で上書きしない）
+    function loadTodos() {
+      let raw;
+      try {
+        raw = localStorage.getItem(STORAGE_KEY);
+      } catch (_error) {
+        todos = [];
+        storageNotice = "保存機能を利用できないため、ページを閉じると変更が消えます。";
+        return;
+      }
+
+      // まだ何も保存されていない初回状態
+      if (raw === null) {
+        todos = [];
+        storageNotice = "";
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        if (
+          parsed === null ||
+          typeof parsed !== "object" ||
+          Array.isArray(parsed) ||
+          parsed.version !== STORAGE_VERSION ||
+          !Array.isArray(parsed.items)
+        ) {
+          throw new Error("保存データの形式が不正です。");
+        }
+
+        // id の重複チェックは読み込み時に Set で行う
+        const seenIds = new Set();
+        const loadedItems = [];
+        for (const item of parsed.items) {
+          if (!isValidTodoItem(item) || seenIds.has(item.id)) {
+            throw new Error("保存データの項目が不正です。");
+          }
+          seenIds.add(item.id);
+          loadedItems.push({
+            id: item.id,
+            text: item.text.trim(),
+            completed: item.completed,
+            createdAt: item.createdAt,
+          });
+        }
+
+        todos = loadedItems;
+        storageNotice = "";
+      } catch (_error) {
+        todos = [];
+        storageNotice = "保存データを読み込めなかったため、空の状態から開始しました。";
+      }
+    }
+
+    // 現在のTODO一覧をlocalStorageへ安全に保存する
+    function saveTodos() {
+      const payload = {
+        version: STORAGE_VERSION,
+        items: todos,
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        storageNotice = "";
+      } catch (_error) {
+        storageNotice = "変更を保存できませんでした。ページを閉じると変更が消える場合があります。";
+      }
+    }
+
+    // 2種類のメッセージを互いに干渉させず独立して描画する
+    function renderMessages() {
+      storageNoticeEl.textContent = storageNotice;
+      storageNoticeEl.hidden = storageNotice === "";
+
+      validationMessageEl.textContent = validationMessage;
+      validationMessageEl.hidden = validationMessage === "";
+    }
+
+    // 空状態表示とTODO一覧を安全なDOM操作（textContent等）で描画する
+    function renderTodos() {
+      const hasTodos = todos.length > 0;
+      emptyStateEl.hidden = hasTodos;
+      todoListEl.hidden = !hasTodos;
+
+      const fragment = document.createDocumentFragment();
+      for (const todo of todos) {
+        const itemEl = document.createElement("li");
+        itemEl.className = todo.completed ? "todo-item is-completed" : "todo-item";
+
+        const mainEl = document.createElement("div");
+        mainEl.className = "todo-main";
+
+        // 完了 / 未完了切り替えチェックボックス
+        const checkboxEl = document.createElement("input");
+        checkboxEl.type = "checkbox";
+        checkboxEl.className = "todo-checkbox";
+        checkboxEl.checked = todo.completed;
+        checkboxEl.setAttribute(
+          "aria-label",
+          todo.completed ? `${todo.text} を未完了に戻す` : `${todo.text} を完了にする`
+        );
+        checkboxEl.addEventListener("change", () => {
+          handleToggleTodo(todo.id);
+        });
+
+        const contentEl = document.createElement("div");
+        contentEl.className = "todo-content";
+
+        // 文字でも「完了 / 未完了」の両方が判別できる状態表示
+        const statusEl = document.createElement("span");
+        statusEl.className = "todo-status";
+        statusEl.textContent = todo.completed ? "完了" : "未完了";
+
+        // ユーザー入力は textContent のみで設定し、記号やHTMLタグもそのまま安全に表示する
+        const textEl = document.createElement("span");
+        textEl.className = "todo-text";
+        textEl.textContent = todo.text;
+
+        contentEl.append(statusEl, textEl);
+        mainEl.append(checkboxEl, contentEl);
+
+        // 削除ボタン（確認ダイアログなしで対象項目のみを即削除）
+        const deleteButtonEl = document.createElement("button");
+        deleteButtonEl.type = "button";
+        deleteButtonEl.className = "delete-button";
+        deleteButtonEl.textContent = "削除";
+        deleteButtonEl.setAttribute("aria-label", `${todo.text} を削除`);
+        deleteButtonEl.addEventListener("click", () => {
+          handleDeleteTodo(todo.id);
+        });
+
+        itemEl.append(mainEl, deleteButtonEl);
+        fragment.append(itemEl);
+      }
+
+      todoListEl.replaceChildren(fragment);
+    }
+
+    // 画面全体を描画する
+    function render() {
+      renderMessages();
+      renderTodos();
+    }
+
+    // TODOを一覧の先頭へ追加する
+    function handleAddTodo() {
+      const text = todoInputEl.value.trim();
+      if (text.length === 0) {
+        validationMessage = "やることを入力してください。";
+        renderMessages();
+        return;
+      }
+      if (text.length > MAX_LENGTH) {
+        validationMessage = "200文字以内で入力してください。";
+        renderMessages();
+        return;
+      }
+
+      const newTodo = {
+        id: createId(),
+        text,
+        completed: false,
+        createdAt: new Date().toISOString(),
+      };
+
+      todos.unshift(newTodo);
+      todoInputEl.value = "";
+      validationMessage = "";
+      saveTodos();
+      render();
+    }
+
+    // 指定IDのTODOの完了 / 未完了をその場で切り替える（位置は維持）
+    function handleToggleTodo(id) {
+      const target = todos.find((todo) => todo.id === id);
+      if (!target) {
+        return;
+      }
+      target.completed = !target.completed;
+      saveTodos();
+      render();
+    }
+
+    // 指定IDのTODOのみを削除する
+    function handleDeleteTodo(id) {
+      todos = todos.filter((todo) => todo.id !== id);
+      saveTodos();
+      render();
+    }
+
+    // 日本語IME変換状態を追跡して変換確定 Enter での誤追加を防ぐ
+    todoInputEl.addEventListener("compositionstart", () => {
+      isComposing = true;
+    });
+
+    todoInputEl.addEventListener("compositionend", () => {
+      isComposing = false;
+    });
+
+    todoInputEl.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") {
+        return;
+      }
+      if (event.isComposing || isComposing || event.keyCode === 229) {
+        return;
+      }
+      event.preventDefault();
+      handleAddTodo();
+    });
+
+    // 入力再開時は入力エラー案内だけを消す（注意メッセージには触れない）
+    todoInputEl.addEventListener("input", () => {
+      if (validationMessage !== "") {
+        validationMessage = "";
+        renderMessages();
+      }
+    });
+
+    // 追加ボタン押下（フォーム送信）時の処理
+    todoFormEl.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (isComposing) {
+        return;
+      }
+      handleAddTodo();
+    });
+
+    // 初期読み込みと初回描画
+    loadTodos();
+    render();
+  </script>
+</body>
+</html>

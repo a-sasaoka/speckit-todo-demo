@@ -29,7 +29,7 @@ description: "シンプルなTODOメモアプリ（単一 index.html）の実装
 
 **目的**: 外部依存ゼロの単一 `index.html` の骨格・日本語UI構造・基本スタイルを作成する。
 
-- [ ] T001 ルート直下に `index.html` を作成し、`<html lang="ja">`・UTF-8・viewport、基本レイアウト用インライン `<style>`（長文200文字の折り返し `min-width: 0` / `overflow-wrap: anywhere`、操作要素の `flex-shrink: 0`、完了時の取り消し線・文字色低下スタイル、状態文字バッジのスタイル）、HTML骨格（`#storage-notice`［`role="status"` のみ・`hidden`］、`#todo-form`［`novalidate`・ラベル `やること`・`#todo-input` (`maxlength="200"`)・`#add-button`］、`#validation-message`［`role="alert"` のみで `aria-live` は重複させない・`hidden`］、`#empty-state`、`#todo-list`）、およびインライン `<script>` の骨格を日本語コメント付きで記述する (`index.html`)
+- [X] T001 ルート直下に `index.html` を作成し、`<html lang="ja">`・UTF-8・viewport、基本レイアウト用インライン `<style>`（長文200文字の折り返し `min-width: 0` / `overflow-wrap: anywhere`、操作要素の `flex-shrink: 0`、完了時の取り消し線・文字色低下スタイル、状態文字バッジのスタイル）、HTML骨格（`#storage-notice`［`role="status"` のみ・`hidden`］、`#todo-form`［`novalidate`・ラベル `やること`・`#todo-input` (`maxlength="200"`)・`#add-button`］、`#validation-message`［`role="alert"` のみで `aria-live` は重複させない・`hidden`］、`#empty-state`、`#todo-list`）、およびインライン `<script>` の骨格を日本語コメント付きで記述する (`index.html`)
 
 ---
 
@@ -39,7 +39,7 @@ description: "シンプルなTODOメモアプリ（単一 index.html）の実装
 
 **⚠️ CRITICAL**: Phase 3 以降のタスクはすべて本フェーズ完了後に着手する。
 
-- [ ] T002 `index.html` のインライン `<script>` に、定数（`STORAGE_KEY = "speckit-todo-demo.todos"`、`STORAGE_VERSION = 1`、`MAX_LENGTH = 200`）、状態変数4つ（`todos`・`isComposing`・`storageNotice`・`validationMessage`）、安全な ID 生成 `createId()`（`typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"` で存在判定し非対応環境はフォールバック文字列を返す）、`#storage-notice` と `#validation-message` を独立して `textContent` 更新する `renderMessages()`、および共通の `render()`（初期空状態表示を含む）を実装する (`index.html`)
+- [X] T002 `index.html` のインライン `<script>` に、定数（`STORAGE_KEY = "speckit-todo-demo.todos"`、`STORAGE_VERSION = 1`、`MAX_LENGTH = 200`）、状態変数4つ（`todos`・`isComposing`・`storageNotice`・`validationMessage`）、安全な ID 生成 `createId()`（`typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"` で存在判定し非対応環境はフォールバック文字列を返す）、`#storage-notice` と `#validation-message` を独立して `textContent` 更新する `renderMessages()`、および共通の `render()`（初期空状態表示を含む）を実装する (`index.html`)
 
 **Checkpoint**: ブラウザで `index.html` を開き、日本語UIと空状態が表示されコンソールエラーがないこと。
 
@@ -53,8 +53,8 @@ description: "シンプルなTODOメモアプリ（単一 index.html）の実装
 
 ### Implementation for User Story 1
 
-- [ ] T003 [US1] `index.html` に `renderTodos()` を実装し、`todos.length === 0` の空状態表示切替と、`replaceChildren()`・`DocumentFragment`・`document.createElement`・`textContent` のみによる安全な一覧描画（`innerHTML` 不使用）を追加する。各 `<li>` には完了切替チェックボックス、文字で判別できる状態表示（初期は `未完了`）、内容 `<span>`、削除ボタンのDOM構造を含める (`index.html`)
-- [ ] T004 [US1] `index.html` に `handleAddTodo()` とフォーム入力イベント（`compositionstart` / `compositionend`、`keydown` での `event.isComposing || isComposing || event.keyCode === 229` ガード、`submit` での `isComposing` ガード、`input` での `validationMessage` クリア）を実装する。`trim()` 後の空チェック（追加ボタンは常に有効、`#storage-notice` には干渉せず `validationMessage` のみ表示）、`MAX_LENGTH` 超過チェック、配列先頭追加（`todos.unshift(...)`）、入力欄クリア、および再描画を接続する (`index.html`)
+- [X] T003 [US1] `index.html` に `renderTodos()` を実装し、`todos.length === 0` の空状態表示切替と、`replaceChildren()`・`DocumentFragment`・`document.createElement`・`textContent` のみによる安全な一覧描画（`innerHTML` 不使用）を追加する。各 `<li>` には完了切替チェックボックス、文字で判別できる状態表示（初期は `未完了`）、内容 `<span>`、削除ボタンのDOM構造を含める (`index.html`)
+- [X] T004 [US1] `index.html` に `handleAddTodo()` とフォーム入力イベント（`compositionstart` / `compositionend`、`keydown` での `event.isComposing || isComposing || event.keyCode === 229` ガード、`submit` での `isComposing` ガード、`input` での `validationMessage` クリア）を実装する。`trim()` 後の空チェック（追加ボタンは常に有効、`#storage-notice` には干渉せず `validationMessage` のみ表示）、`MAX_LENGTH` 超過チェック、配列先頭追加（`todos.unshift(...)`）、入力欄クリア、および再描画を接続する (`index.html`)
 
 **Checkpoint**: User Story 1 単体で MVP（追加と一覧表示）が動作し、ブラウザ上で独立して確認できる。
 
@@ -68,7 +68,7 @@ description: "シンプルなTODOメモアプリ（単一 index.html）の実装
 
 ### Implementation for User Story 2
 
-- [ ] T005 [US2] `index.html` に `handleToggleTodo(id)` と完了チェックボックスの `change` イベント連携（`aria-label` に項目内容と操作意図を反映）を実装し、配列の位置を変えずに対象項目の `completed` を反転し、視覚表現（チェック状態・取り消し線・文字色）に加えて文字でも `完了` / `未完了` の両方が判別できるように `renderTodos()` を仕上げる (`index.html`)
+- [X] T005 [US2] `index.html` に `handleToggleTodo(id)` と完了チェックボックスの `change` イベント連携（`aria-label` に項目内容と操作意図を反映）を実装し、配列の位置を変えずに対象項目の `completed` を反転し、視覚表現（チェック状態・取り消し線・文字色）に加えて文字でも `完了` / `未完了` の両方が判別できるように `renderTodos()` を仕上げる (`index.html`)
 
 **Checkpoint**: User Story 1 と User Story 2 が独立して動作し、位置維持のまま完了 / 未完了の切り替えができる。
 
@@ -82,7 +82,7 @@ description: "シンプルなTODOメモアプリ（単一 index.html）の実装
 
 ### Implementation for User Story 3
 
-- [ ] T006 [US3] `index.html` に `isValidTodoItem(item)`（型・必須制約・`text` 長・`id` 重複チェックを含む）、`loadTodos()`、`saveTodos()` を実装し、初期化処理（`loadTodos()` → `render()`）および `handleAddTodo()`・`handleToggleTodo(id)` の保存呼び出しへ接続する。`try/catch` で読み書きを保護し、破損データ読み込み時は `localStorage` を上書きせず `todos = []` と `storageNotice` を設定、書き込み成功時のみ `storageNotice` をクリア、書き込み失敗時は画面状態を維持したまま `storageNotice` を設定する (`index.html`)
+- [X] T006 [US3] `index.html` に `isValidTodoItem(item)`（型・必須制約・`text` 長・`id` 重複チェックを含む）、`loadTodos()`、`saveTodos()` を実装し、初期化処理（`loadTodos()` → `render()`）および `handleAddTodo()`・`handleToggleTodo(id)` の保存呼び出しへ接続する。`try/catch` で読み書きを保護し、破損データ読み込み時は `localStorage` を上書きせず `todos = []` と `storageNotice` を設定、書き込み成功時のみ `storageNotice` をクリア、書き込み失敗時は画面状態を維持したまま `storageNotice` を設定する (`index.html`)
 
 **Checkpoint**: 追加・完了切替が再読み込み後に100%復元され、破損データや書き込み失敗時にも停止せず注意メッセージが独立して表示される。
 
@@ -96,7 +96,7 @@ description: "シンプルなTODOメモアプリ（単一 index.html）の実装
 
 ### Implementation for User Story 4
 
-- [ ] T007 [US4] `index.html` に `handleDeleteTodo(id)` と削除ボタンの `click` イベント連携（`aria-label` に項目内容を含める）を実装し、確認ダイアログなしで対象 `id` のみを `filter` で除外、`saveTodos()` で永続化、再描画（0件時は `#empty-state` 表示）する (`index.html`)
+- [X] T007 [US4] `index.html` に `handleDeleteTodo(id)` と削除ボタンの `click` イベント連携（`aria-label` に項目内容を含める）を実装し、確認ダイアログなしで対象 `id` のみを `filter` で除外、`saveTodos()` で永続化、再描画（0件時は `#empty-state` 表示）する (`index.html`)
 
 **Checkpoint**: 全ユーザーストーリー（US1〜US4）がすべて動作する。
 
@@ -106,7 +106,7 @@ description: "シンプルなTODOメモアプリ（単一 index.html）の実装
 
 **目的**: ブラウザ手動確認により全要件・エッジケース・異常系とコードのシンプルさを最終検証する。
 
-- [ ] T008 [quickstart.md](./quickstart.md) に沿って `index.html` をブラウザで直接開き（`file://`）、正常系（初回空状態・追加/先頭表示/前後空白除去・完了切替の位置維持と「完了 / 未完了」文字表示・同名削除・10件以上のリロード復元・全削除後リロード）、入力・表示境界（空入力案内と消去・IME変換確定 Enter・200文字上限と折り返し・記号の安全表示）、異常系（破損データ未上書きと次回変更での回復・書き込み失敗時の継続・`#storage-notice` と `#validation-message` の非干渉）、およびコンソールエラーなしを確認し、問題があれば `index.html` を修正して再確認する (`index.html`, `specs/001-todo-memo/quickstart.md`)
+- [X] T008 [quickstart.md](./quickstart.md) に沿って `index.html` をブラウザで直接開き（`file://`）、正常系（初回空状態・追加/先頭表示/前後空白除去・完了切替の位置維持と「完了 / 未完了」文字表示・同名削除・10件以上のリロード復元・全削除後リロード）、入力・表示境界（空入力案内と消去・IME変換確定 Enter・200文字上限と折り返し・記号の安全表示）、異常系（破損データ未上書きと次回変更での回復・書き込み失敗時の継続・`#storage-notice` と `#validation-message` の非干渉）、およびコンソールエラーなしを確認し、問題があれば `index.html` を修正して再確認する (`index.html`, `specs/001-todo-memo/quickstart.md`)
 
 ---
 
